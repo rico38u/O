@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>⚡ Black 1 - 4D Glass</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="glass-overlay"></div>
+
+<!-- ===== APP CONTAINER ===== -->
+<div class="app-container" id="appContainer">
+
+    <!-- ===== MOTION NAVIGATION ===== -->
+    <header class="motion-header">
+        <div class="motion-brand"><span class="brand-dot"></span><span>NEXORA</span><small>UNIVERSE</small></div>
+        <nav class="motion-dock" aria-label="التنقل الرئيسي">
+            <span class="dock-light" id="dockLight"></span>
+            <button class="motion-nav active" data-target="home" style="--glow:#3AA6FF" onclick="switchToHome(this)"><span class="nav-icon-wrap"><i class="fa-solid fa-house"></i></span><span>Home</span></button>
+            <button class="motion-nav" data-target="search" style="--glow:#7C5CFF" onclick="openSearchPanel()"><span class="nav-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span><span>Search</span></button>
+            <button class="motion-nav" data-target="messages" style="--glow:#2FE6A7" onclick="openTelegram()"><span class="nav-icon-wrap"><i class="fa-regular fa-comment-dots"></i><b id="msgBadge">0</b></span><span>Messages</span></button>
+            <button class="motion-nav" data-target="profile" style="--glow:#FFC857" onclick="switchToProfile(this)"><span class="nav-icon-wrap"><i class="fa-regular fa-user"></i></span><span>You</span></button>
+        </nav>
+        <div class="header-actions">
+            <div class="notif-wrap">
+                <button class="motion-menu" onclick="toggleNotifications()" aria-label="الإشعارات"><i class="fa-solid fa-bell"></i><b id="notifBadge" class="header-badge">3</b></button>
+                <div class="notif-dropdown" id="notifDropdown" aria-hidden="true">
+                    <div class="notif-dropdown-header"><span>الإشعارات</span><button onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button></div>
+                    <div id="notifList" class="notif-list"></div>
+                </div>
+            </div>
+            <div class="header-avatar-btn" id="headerAvatar" onclick="switchToProfile()">⚫</div>
+            <button class="motion-menu" onclick="toggleSideMenu()" aria-label="القائمة"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </header>
+
+    <div class="motion-search-panel" id="motionSearchPanel" aria-hidden="true">
+      <div class="motion-search-card">
+        <button class="motion-close" onclick="closeSearchPanel()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="search-box motion-search-box">
+          <input type="text" id="searchInput" placeholder="ابحث عن مستخدم..." oninput="searchUsers()">
+          <button onclick="searchUsers()"><i class="fas fa-search"></i></button>
+        </div>
+        <div id="searchResults" class="motion-search-results"></div>
+      </div>
+    </div>
+
+    <section class="category-dock" aria-label="الأقسام">
+      <button class="category-chip" onclick="showUniverseSection('food')"><i>🍔</i><span>Food</span></button>
+      <button class="category-chip" onclick="showUniverseSection('clothes')"><i>👕</i><span>Clothes</span></button>
+      <button class="category-chip" onclick="showUniverseSection('shoes')"><i>👟</i><span>Shoes</span></button>
+      <button class="category-chip" onclick="showUniverseSection('market')"><i>🛍️</i><span>Market</span></button>
+    </section>
+
+    <!-- ===== SIDE MENU ===== -->
+    <div class="side-menu-overlay" id="sideMenuOverlay">
+        <div class="side-menu">
+            <button class="close-menu" onclick="toggleSideMenu()"><i class="fas fa-times"></i> إغلاق</button>
+            
+            <div id="userMenuSection" style="display:none;">
+                <div class="menu-header">
+                    <div class="avatar" id="sideAvatar">⚫</div>
+                    <div class="info">
+                        <div class="name" id="sideName">مستخدم</div>
+                        <div class="handle" id="sideHandle">@مستخدم</div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="switchToHome(); toggleSideMenu();"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="menu-item" onclick="switchToProfile(); toggleSideMenu();"><i class="fas fa-user"></i> ملفي الشخصي</div>
+                <div class="menu-item" onclick="openTelegram(); toggleSideMenu();"><i class="fas fa-comment-dots"></i> الرسائل</div>
+                <div class="menu-item" onclick="openTofo(); toggleSideMenu();"><i class="fas fa-fire"></i> TOFO</div>
+                <div class="menu-item upload-btn" onclick="openUpload(); toggleSideMenu();"><i class="fas fa-upload"></i> رفع فيديو</div>
+                <div class="menu-item upload-btn" onclick="openImageUpload(); toggleSideMenu();"><i class="fas fa-image"></i> رفع صورة</div>
+                <div class="menu-item" onclick="openRewards(); toggleSideMenu();"><i class="fas fa-gem"></i> المكافآت</div>
+                <div class="menu-item live-btn" id="liveBtn" onclick="startLiveStream(); toggleSideMenu();"><i class="fas fa-circle" style="color:var(--primary);"></i> بث مباشر</div>
+                <div class="menu-divider"></div>
+                <div class="menu-item" onclick="openSettings(); toggleSideMenu();"><i class="fas fa-cog"></i> الإعدادات</div>
+                <div class="menu-item" id="darkModeBtn" onclick="toggleDarkMode(); toggleSideMenu();"><i class="fas fa-moon"></i> الوضع الليلي</div>
+                <div class="menu-item" onclick="logoutUser(); toggleSideMenu();" style="color:var(--primary);"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</div>
+            </div>
+
+            <div id="loginMenuSection">
+                <div class="menu-header">
+                    <div class="avatar">🔐</div>
+                    <div class="info">
+                        <div class="name">تسجيل الدخول</div>
+                        <div class="handle">للوصول إلى جميع الميزات</div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="openLoginModal()"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</div>
+                <div class="menu-item" onclick="openRegisterModal()"><i class="fas fa-user-plus"></i> إنشاء حساب جديد</div>
+                <div class="menu-item" onclick="toggleDarkMode(); toggleSideMenu();"><i class="fas fa-moon"></i> الوضع الليلي</div>
+            </div>
+
+            <div class="menu-divider"></div>
+            <div class="menu-footer">
+                <div style="font-size:10px;color:rgba(0,0,0,0.1);text-align:center;padding:6px 0;">Black 1 v7.0 ✦ 4D Glass</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main-content">
+        <div class="sidebar">
+            <button class="sidebar-item active" style="--glow:#3AA6FF" onclick="switchToHome(this)"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+            <button class="sidebar-item" style="--glow:#FFC857" onclick="switchToProfile(this)"><i class="fas fa-user"></i><span>ملفي</span></button>
+            <button class="sidebar-item" style="--glow:#FF3D81" onclick="openTofo()"><i class="fas fa-fire"></i><span>TOFO</span></button>
+        </div>
+
+        <div class="content">
+            <div id="homeContent">
+<div class="stories-row" id="storiesRow">
+  <div class="story story-add" onclick="startLiveStream()">
+    <div class="story-ring muted"><div class="story-avatar" id="storyMyAvatar">➕</div></div>
+    <span>إضافتك</span>
+  </div>
+  <div class="story" onclick="showNotification('✨ لا توجد قصص جديدة بعد')"><div class="story-ring"><div class="story-avatar">🔥</div></div><span>TOFO</span></div>
+  <div class="story" onclick="showNotification('🛍️ تصفح السوق أدناه')"><div class="story-ring"><div class="story-avatar">🛍️</div></div><span>السوق</span></div>
+  <div class="story" onclick="showNotification('🍔 عروض الطعام اليوم')"><div class="story-ring"><div class="story-avatar">🍔</div></div><span>طعام</span></div>
+  <div class="story" onclick="showNotification('👕 أحدث صيحات الموضة')"><div class="story-ring"><div class="story-avatar">👕</div></div><span>موضة</span></div>
+  <div class="story" onclick="openTofo()"><div class="story-ring"><div class="story-avatar">⚡</div></div><span>ترند</span></div>
+</div>
+
+<div class="composer-card" onclick="openUpload()">
+  <div class="composer-avatar" id="composerAvatar">⚫</div>
+  <div class="composer-fake-input">بم تفكر الآن يا نجم؟ شارك لحظتك...</div>
+  <div class="composer-actions">
+    <button onclick="event.stopPropagation();openImageUpload()" title="صورة"><i class="fas fa-image"></i></button>
+    <button onclick="event.stopPropagation();openUpload()" title="فيديو"><i class="fas fa-video"></i></button>
+    <button onclick="event.stopPropagation();startLiveStream()" title="بث مباشر"><i class="fas fa-tower-broadcast"></i></button>
+  </div>
+</div>
+
+<div class="market-section" id="marketSection">
+  <div class="market-hero"><div><h1>⚡ Nexora Universe</h1><p>مكان واحد للفيديوهات، التواصل، التسوق، الطعام والموضة.</p></div><div style="font-size:70px">🛍️</div></div>
+  <div class="market-nav"><button onclick="showMarket('food')">🍔 طلب وجبات</button><button onclick="showMarket('clothes')">👕 ملابس</button><button onclick="showMarket('shoes')">👟 أحذية</button><button onclick="showMarket('all')">✨ الكل</button></div>
+  <div class="market-section"><h2>🛒 السوق</h2><div class="market-grid" id="marketGrid"></div></div>
+</div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="filterMedia('all',this)">الكل</button>
+                    <button class="tab" onclick="filterMedia('recent',this)">أحدث</button>
+                    <button class="tab" onclick="filterMedia('popular',this)">الأكثر مشاهدة</button>
+                    <button class="tab" onclick="filterMedia('video',this)">فيديوهات</button>
+                    <button class="tab" onclick="filterMedia('image',this)">صور</button>
+                </div>
+                <div class="video-grid" id="mediaGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:rgba(0,0,0,0.1);">
+                        <i class="fas fa-photo-video" style="font-size:56px;opacity:0.1;margin-bottom:16px;display:block;"></i>
+                        <p style="font-size:20px;">مرحباً بك في Black 1</p>
+                        <p style="font-size:14px;color:rgba(0,0,0,0.05);">سجل دخولك لمشاهدة المحتوى ونشر الفيديوهات</p>
+                        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+                            <button class="btn btn-primary" onclick="openLoginModal()"><i class="fas fa-right-to-bracket"></i> تسجيل الدخول</button>
+                            <button class="btn btn-accent" onclick="openRegisterModal()"><i class="fas fa-user-plus"></i> إنشاء حساب</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profileContent" style="display:none;">
+                <div class="profile-header">
+                    <div class="big-avatar" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">⚫</div>
+                    <div class="info">
+                        <div class="name" id="profileName">مستخدم</div>
+                        <div class="handle" id="profileHandle">@مستخدم</div>
+                        <div class="bio" id="profileBio">⚡ مستخدم على Black 1</div>
+                        <div class="stats">
+                            <span><i class="fas fa-users"></i> <span id="subCount">0</span> مشترك</span>
+                            <span><i class="fas fa-heart"></i> <span id="likeCount">0</span></span>
+                            <span><i class="fas fa-video"></i> <span id="mediaCount">0</span> منشور</span>
+                        </div>
+                        <div class="profile-buttons">
+                            <button class="btn btn-primary" onclick="subscribeChannel()">اشتراك</button>
+                            <button class="btn" onclick="openEditProfile()"><i class="fas fa-edit"></i> تعديل</button>
+                            <button class="btn" onclick="openSettings()"><i class="fas fa-cog"></i> الإعدادات</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-tabs">
+                    <button class="tab active" onclick="filterProfileMedia('all',this)">الرئيسية</button>
+                    <button class="tab" onclick="filterProfileMedia('videos',this)">فيديوهات</button>
+                    <button class="tab" onclick="filterProfileMedia('images',this)">صور</button>
+                    <button class="tab" onclick="filterProfileMedia('liked',this)"><i class="fas fa-heart" style="color:var(--primary);"></i> أعجبتك</button>
+                </div>
+                <div class="video-grid" id="profileMediaGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:rgba(0,0,0,0.05);font-size:18px;">
+                        <i class="fas fa-photo-video" style="font-size:44px;opacity:0.05;margin-bottom:12px;display:block;"></i>
+                        <p>لا يوجد منشورات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOFO PAGE ===== -->
+<div class="tofo-page" id="tofoPage">
+    <div class="tofo-header">
+        <button class="back-btn" onclick="closeTofo()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        <h2><i class="fas fa-fire" style="color:var(--primary);"></i> TOFO</h2>
+        <button class="new-post-btn" onclick="openNewTofoPost()"><i class="fas fa-plus"></i> نشر جديد</button>
+    </div>
+    <div class="tofo-body">
+        <div class="tofo-feed" id="tofoFeed">
+            <div style="padding:40px;text-align:center;color:rgba(0,0,0,0.1);font-size:18px;">
+                <i class="fas fa-fire" style="font-size:44px;opacity:0.1;margin-bottom:12px;display:block;"></i>
+                لا توجد منشورات في TOFO
+            </div>
+        </div>
+        <div class="tofo-sidebar">
+            <div class="trending">
+                <h3>🔥 الأكثر تداولاً</h3>
+                <div class="tag"><i class="fas fa-hashtag"></i> viral <span class="num">2.4M</span></div>
+                <div class="tag"><i class="fas fa-hashtag"></i> fyp <span class="num">1.2M</span></div>
+                <div class="tag"><i class="fas fa-hashtag"></i> nice <span class="num">890K</span></div>
+            </div>
+            <div class="community">
+                <h3>👥 المجتمع</h3>
+                <div class="item"><i class="fas fa-users"></i> أتابعه <span id="followingCount">0</span></div>
+                <div class="item"><i class="fas fa-user-plus"></i> المتابعون <span id="followersCount">0</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TIKTOK PAGE ===== -->
+<div class="tiktok-page" id="tiktokPage">
+    <button class="close-tt" onclick="closeTiktok()"><i class="fas fa-times"></i></button>
+    <div class="tt-content" id="ttContent">
+        <video id="ttVideo" controls autoplay></video>
+        <img id="ttImage" style="display:none;" alt="">
+    </div>
+    <div class="tt-info">
+        <div>
+            <div class="title" id="ttTitle">عنوان</div>
+            <div class="uploader" id="ttUploader">المستخدم</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:15px;color:rgba(255,255,255,0.4);">
+            <span><i class="fas fa-eye"></i> <span id="ttViews">0</span></span>
+            <span style="cursor:pointer;" onclick="likeTt()"><i class="fas fa-heart" id="ttLikeIcon"></i> <span id="ttLikes">0</span></span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== PLUS MESSENGER PAGE ===== -->
+<div class="telegram-page" id="telegramPage">
+    <div class="tg-header">
+        <button class="back-btn" onclick="closeTelegram()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        <h2><i class="fas fa-comment-dots"></i> الرسائل</h2>
+        <button class="new-btn" onclick="focusTelegramPeopleSearch()"><i class="fas fa-pen"></i> جديد</button>
+    </div>
+    
+    <div class="tg-search-container">
+        <div class="tg-search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="tgSearch" placeholder="🔍 ابحث عن محادثة أو مستخدم..." oninput="searchTelegramDirectory()">
+        </div>
+        <div id="tgDirectory" class="tg-directory"></div>
+    </div>
+    
+    <div class="tg-list" id="tgList">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 16px;color:rgba(0,0,0,0.05);">
+            <i class="fas fa-comment-slash" style="font-size:48px;opacity:0.05;margin-bottom:16px;"></i>
+            <p style="font-size:18px;color:rgba(0,0,0,0.1);">لا توجد محادثات</p>
+        </div>
+    </div>
+    
+    <div class="tg-chat" id="tgChat">
+        <div class="chat-header">
+            <button class="back-btn" onclick="closeTgChat()"><i class="fas fa-arrow-right"></i></button>
+            <div class="avatar" id="tgChatAvatar">👤</div>
+            <span class="name" id="tgChatName">المستخدم</span>
+            <span class="online-status" id="tgChatStatus">🟢 متصل</span>
+        </div>
+        <div class="chat-messages" id="tgChatMessages"></div>
+        <div class="chat-input">
+            <button class="attach-btn" onclick="showNotification('📎 إرفاق ملف')"><i class="fas fa-paperclip"></i></button>
+            <input type="text" id="tgChatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendTgMessage()">
+            <button class="send-btn" onclick="sendTgMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOFO NEW POST MODAL ===== -->
+<div class="modal-overlay" id="newTofoPostModal">
+    <div class="modal-content">
+        <h2><i class="fas fa-fire"></i> منشور جديد</h2>
+        <textarea id="tofoPostText" rows="3" placeholder="ماذا تريد أن تنشر؟" style="width:100%;padding:10px;border-radius:16px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.2);color:var(--text-primary);font-size:15px;outline:none;"></textarea>
+        <div class="upload-area" onclick="document.getElementById('tofoImageInput').click()" style="margin:8px 0;">
+            <i class="fas fa-image"></i>
+            <p>أضف صورة (اختياري)</p>
+        </div>
+        <input type="file" id="tofoImageInput" accept="image/*" style="display:none;" onchange="handleTofoImage(event)">
+        <div id="tofoImagePreview" style="display:none;margin:6px 0;position:relative;">
+            <img id="tofoImagePreviewImg" style="max-width:100%;max-height:150px;border-radius:12px;">
+            <button onclick="removeTofoImage()" style="position:absolute;top:4px;right:4px;background:var(--primary);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px;">×</button>
+        </div>
+        <button class="btn btn-primary" onclick="publishTofoPost()"><i class="fas fa-check"></i> نشر</button>
+        <button class="btn" onclick="closeNewTofoPost()">إلغاء</button>
+    </div>
+</div>
+
+<!-- ===== NEXORA DEN AUTH ===== -->
+<div class="den-overlay" id="loginModal">
+  <div class="den-card" role="dialog" aria-modal="true">
+    <button class="den-close" onclick="closeLoginModal()"><i class="fas fa-times"></i></button>
+    <img src="husky.png" class="den-husky" alt="Nexora mascot">
+    <h1>Nexora</h1>
+    <p class="den-subtitle">Welcome back. Your world is waiting.</p>
+    <div class="den-field"><label>Username</label><input type="text" id="loginUsername" autocomplete="username" placeholder="Your username"></div>
+    <div class="den-field den-password"><label>Password</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password"><button type="button" onclick="togglePassword('loginPassword',this)"><i class="fas fa-eye"></i></button></div>
+    <div class="den-options"><label><input type="checkbox" id="rememberMe"> <span>Remember me</span></label><button type="button" onclick="showNotification('تواصل مع الدعم لاستعادة كلمة المرور')">Forgot password?</button></div>
+    <button class="den-signin" id="loginBtn" onclick="loginUser()"><span>Sign in</span><span class="den-door">🚪</span></button>
+    <div class="den-divider"><span>or continue with</span></div>
+    <div class="den-social"><button type="button"><i class="fab fa-google"></i> Google</button><button type="button"><i class="fab fa-apple"></i> Apple</button></div>
+    <p class="den-switch">New to Nexora? <button onclick="openRegisterModal()">Create account</button></p>
+  </div>
+</div>
+
+<div class="den-overlay" id="registerModal">
+  <div class="den-card den-register" role="dialog" aria-modal="true">
+    <button class="den-close" onclick="closeRegisterModal()"><i class="fas fa-times"></i></button>
+    <img src="husky.png" class="den-husky" alt="Nexora mascot">
+    <h1>Join Nexora</h1><p class="den-subtitle">Create your universe in seconds.</p>
+    <div class="den-field"><label>Username</label><input type="text" id="registerUsername" autocomplete="username" placeholder="3–30 characters"></div>
+    <div class="den-field den-password"><label>Password</label><input type="password" id="registerPassword" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" onclick="togglePassword('registerPassword',this)"><i class="fas fa-eye"></i></button></div>
+    <button class="den-signin" id="registerBtn" onclick="registerUser()"><span>Create account</span><span class="den-door">✨</span></button>
+    <p class="den-switch">Already have an account? <button onclick="openLoginModal()">Sign in</button></p>
+  </div>
+</div>
+
+<!-- ===== EDIT PROFILE ===== -->
+<div class="edit-profile-overlay" id="editProfileOverlay">
+    <div class="edit-profile-box">
+        <div class="edit-header">
+            <button class="close-edit" onclick="closeEditProfile()"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-user-edit"></i> تعديل الملف</h2>
+        </div>
+        <div class="avatar-edit">
+            <div class="big-avatar" id="editAvatar" onclick="document.getElementById('avatarInputEdit').click()">⚫</div>
+            <input type="file" id="avatarInputEdit" accept="image/*" style="display:none;" onchange="handleAvatarEdit(event)">
+            <div class="hint">اضغط لتغيير الصورة</div>
+        </div>
+        <label>الاسم</label>
+        <input type="text" id="editName" placeholder="الاسم" value="مستخدم">
+        <label>نبذة</label>
+        <textarea id="editBio" rows="2" placeholder="نبذة عنك">⚡ مستخدم على Black 1</textarea>
+        <button class="save-btn" onclick="saveEditProfile()"><i class="fas fa-save"></i> حفظ التغييرات</button>
+    </div>
+</div>
+
+<!-- ===== UPLOAD MODALS ===== -->
+<div class="modal-overlay" id="uploadModal">
+    <div class="modal-content">
+        <h2><i class="fas fa-upload"></i> رفع فيديو</h2>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>اضغط لاختيار فيديو</p>
+        </div>
+        <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="handleUpload(event, 'video')">
+        <input type="text" id="videoTitleInput" placeholder="عنوان الفيديو">
+        <select id="videoQuality" style="width:100%;padding:10px 14px;border-radius:30px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.2);color:var(--text-primary);font-size:14px;outline:none;margin:4px 0;">
+            <option value="4K">4K Ultra HD</option>
+            <option value="2K">2K QHD</option>
+            <option value="HDR" selected>HDR</option>
+            <option value="1080p">1080p Full HD</option>
+        </select>
+        <button class="btn btn-primary" onclick="confirmUpload('video')"><i class="fas fa-check"></i> نشر</button>
+        <button class="btn" onclick="document.getElementById('uploadModal').classList.remove('active')">إلغاء</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="imageUploadModal">
+    <div class="modal-content">
+        <h2><i class="fas fa-image"></i> رفع صورة</h2>
+        <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>اضغط لاختيار صورة</p>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleUpload(event, 'image')">
+        <input type="text" id="imageTitleInput" placeholder="عنوان الصورة">
+        <button class="btn btn-primary" onclick="confirmUpload('image')"><i class="fas fa-check"></i> نشر</button>
+        <button class="btn" onclick="document.getElementById('imageUploadModal').classList.remove('active')">إلغاء</button>
+    </div>
+</div>
+
+<!-- ===== LIVE OVERLAY ===== -->
+<div class="live-overlay" id="liveOverlay">
+    <video id="liveVideo" autoplay muted playsinline></video>
+    <div class="live-info">
+        <div class="live-tag"><span class="dot"></span> بث مباشر</div>
+        <div class="viewers"><i class="fas fa-eye"></i> <span id="viewerCount">0</span></div>
+    </div>
+    <div class="live-actions">
+        <button class="end-btn" onclick="endLiveStream()"><i class="fas fa-stop"></i> إنهاء البث</button>
+    </div>
+</div>
+
+<!-- ===== NOTIFICATION ===== -->
+<div class="notification" id="notification">
+    <span class="notif-icon">🔔</span>
+    <span class="notif-text" id="notifText">جديد!</span>
+</div>
+
+<!-- ===== Scripts ===== -->
+<script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+
+<script src="nav.js"></script>
+<script src="notifications.js"></script></body>
+</html>
